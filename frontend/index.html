@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ProductBrowse - Catalog</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface-tint":"#494bd6","surface-container-low":"#eff4ff","error":"#ba1a1a",
+        "surface-container":"#e5eeff","surface":"#f8f9ff","surface-dim":"#cbdbf5",
+        "secondary":"#565e74","on-primary-container":"#fffbff","on-secondary-fixed":"#131b2e",
+        "on-tertiary-fixed-variant":"#444749","on-error-container":"#93000a",
+        "tertiary-fixed-dim":"#c4c7c9","on-background":"#0b1c30",
+        "on-secondary-fixed-variant":"#3f465c","primary-fixed-dim":"#c0c1ff",
+        "surface-container-lowest":"#ffffff","on-primary":"#ffffff",
+        "secondary-fixed-dim":"#bec6e0","surface-variant":"#d3e4fe",
+        "on-primary-fixed":"#07006c","on-error":"#ffffff",
+        "tertiary-container":"#727577","primary":"#4648d4",
+        "surface-container-highest":"#d3e4fe","on-tertiary-fixed":"#191c1e",
+        "tertiary":"#595c5e","on-surface":"#0b1c30",
+        "on-secondary-container":"#5c647a","on-primary-fixed-variant":"#2f2ebe",
+        "on-secondary":"#ffffff","surface-bright":"#f8f9ff",
+        "on-tertiary-container":"#fbfdff","secondary-container":"#dae2fd",
+        "outline":"#767586","on-tertiary":"#ffffff","error-container":"#ffdad6",
+        "secondary-fixed":"#dae2fd","inverse-primary":"#c0c1ff",
+        "primary-container":"#6063ee","inverse-on-surface":"#eaf1ff",
+        "inverse-surface":"#213145","tertiary-fixed":"#e0e3e5",
+        "outline-variant":"#c7c4d7","surface-container-high":"#dce9ff",
+        "primary-fixed":"#e1e0ff","background":"#f8f9ff",
+        "on-surface-variant":"#464554"
+      },
+      borderRadius: { DEFAULT:"0.25rem", lg:"0.5rem", xl:"0.75rem", full:"9999px" },
+      spacing: { "container-max":"1280px", xs:"0.25rem", lg:"1.5rem", md:"1rem", gutter:"24px", base:"4px", sm:"0.5rem", xl:"2.5rem" },
+      fontFamily: { "body-lg":["Inter"],"body-sm":["Inter"],"headline-md":["Inter"],"label-sm":["Inter"],"headline-lg":["Inter"],"headline-sm":["Inter"],"display-lg":["Inter"],"label-md":["Inter"],"body-md":["Inter"],"headline-lg-mobile":["Inter"] },
+      fontSize: {
+        "body-lg":["18px",{lineHeight:"28px",fontWeight:"400"}],
+        "body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}],
+        "headline-md":["24px",{lineHeight:"32px",fontWeight:"600"}],
+        "label-sm":["12px",{lineHeight:"16px",fontWeight:"500"}],
+        "headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.01em",fontWeight:"600"}],
+        "headline-sm":["20px",{lineHeight:"28px",fontWeight:"600"}],
+        "display-lg":["48px",{lineHeight:"56px",letterSpacing:"-0.02em",fontWeight:"700"}],
+        "label-md":["14px",{lineHeight:"20px",letterSpacing:"0.05em",fontWeight:"600"}],
+        "body-md":["16px",{lineHeight:"24px",fontWeight:"400"}],
+        "headline-lg-mobile":["28px",{lineHeight:"36px",fontWeight:"600"}]
+      }
+    },
+  },
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+.product-card { transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s cubic-bezier(0.4,0,0.2,1), border-color 0.2s; }
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -10px rgba(73,75,214,0.12); border-color: #e1e0ff; }
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: #c7c4d7; border-radius: 10px; }
+.spinner { width: 40px; height: 40px; border: 4px solid #e1e0ff; border-top-color: #4648d4; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.skeleton { background: linear-gradient(90deg, #e5eeff 25%, #dce9ff 50%, #e5eeff 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 0.75rem; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeInUp 0.35s ease-out forwards; }
+/* Overlay style for mobile sidebar */
+#sidebar-overlay.active { display: block; }
+</style>
+</head>
+<body class="bg-background text-on-surface flex flex-col min-h-screen">
+
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-gutter h-[64px]">
+  <div class="flex items-center gap-md">
+    <h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">ProductBrowse</h1>
+  </div>
+  <div class="flex-1 max-w-2xl px-lg hidden md:block">
+    <div class="relative flex items-center">
+      <span class="material-symbols-outlined absolute left-3 text-on-surface-variant pointer-events-none">search</span>
+      <input id="search-input" class="w-full h-11 pl-10 pr-4 bg-surface-container border-none rounded-lg focus:ring-2 focus:ring-primary text-body-md transition-all outline-none" placeholder="Search products, brands, or categories..." type="text"/>
+    </div>
+  </div>
+  <div class="flex items-center gap-sm relative">
+    <!-- Dark Mode -->
+    <button class="p-2 rounded-full hover:bg-surface-container transition-colors text-on-surface-variant" onclick="document.documentElement.classList.toggle('dark')">
+      <span class="material-symbols-outlined">dark_mode</span>
+    </button>
+    
+    <!-- Cart Counter -->
+    <div class="relative">
+      <button id="btn-cart" class="p-2 rounded-full hover:bg-surface-container transition-colors text-on-surface-variant relative">
+        <span class="material-symbols-outlined">shopping_cart</span>
+        <span id="cart-badge" class="hidden absolute top-0 right-0 w-5 h-5 bg-primary text-on-primary text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+      </button>
+      <!-- Cart Dropdown -->
+      <div id="cart-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-surface border border-outline-variant rounded-xl shadow-lg z-50 p-sm text-body-sm">
+        <div class="font-bold border-b border-outline-variant pb-2 mb-2 flex justify-between items-center">
+          <span>Shopping Cart</span>
+          <button onclick="clearCart()" class="text-xs text-primary font-normal hover:underline">Clear all</button>
+        </div>
+        <div id="cart-items" class="max-h-60 overflow-y-auto flex flex-col gap-sm">
+          <div class="text-center py-4 text-on-surface-variant">Your cart is empty.</div>
+        </div>
+        <div id="cart-total-box" class="hidden border-t border-outline-variant pt-2 mt-2 font-bold flex justify-between">
+          <span>Total:</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Dropdown -->
+    <div class="relative">
+      <button id="btn-profile" class="p-2 rounded-full hover:bg-surface-container transition-colors text-on-surface-variant">
+        <span class="material-symbols-outlined">account_circle</span>
+      </button>
+      <!-- Profile Card -->
+      <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-surface border border-outline-variant rounded-xl shadow-lg z-50 p-md text-body-sm flex flex-col gap-sm">
+        <div class="flex items-center gap-md pb-sm border-b border-outline-variant">
+          <span class="material-symbols-outlined text-[40px] text-primary">account_circle</span>
+          <div>
+            <p class="font-bold text-on-surface">Vaibhav Vaval</p>
+            <p class="text-xs text-on-surface-variant opacity-75">vaibhav.v@productbrowse.com</p>
+          </div>
+        </div>
+        <a href="#" onclick="showToast('Settings opened!')" class="flex items-center gap-sm p-1 hover:bg-surface-container-high rounded-lg transition-colors text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]">settings</span> Settings
+        </a>
+        <a href="#" onclick="showToast('Profile page opened!')" class="flex items-center gap-sm p-1 hover:bg-surface-container-high rounded-lg transition-colors text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]">person</span> View Profile
+        </a>
+        <button onclick="showToast('Logged out!')" class="w-full text-left flex items-center gap-sm p-1 text-error hover:bg-error-container/20 rounded-lg transition-colors mt-xs">
+          <span class="material-symbols-outlined text-[20px]">logout</span> Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="flex pt-[64px] flex-1">
+<!-- Mobile Sidebar Overlay -->
+<div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/40 z-40 transition-opacity lg:hidden"></div>
+
+<!-- SideNavBar -->
+<aside id="sidebar-nav" class="fixed left-0 top-[64px] h-[calc(100vh-64px)] w-[280px] bg-surface border-r border-outline-variant flex flex-col p-md gap-sm z-40 transition-transform -translate-x-full lg:translate-x-0 lg:flex">
+  <div class="mb-md flex justify-between items-center">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-xs">Categories</h2>
+      <p class="font-label-md text-label-md text-on-surface-variant opacity-70">Browse by Department</p>
+    </div>
+    <button onclick="toggleMobileSidebar()" class="lg:hidden p-1 rounded-full hover:bg-surface-container">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  <nav id="category-nav" class="flex flex-col gap-1 sidebar-scroll overflow-y-auto mb-auto">
+    <div class="p-4 text-center text-on-surface-variant text-body-sm">Loading categories...</div>
+  </nav>
+  <div class="mt-xl pt-lg border-t border-outline-variant">
+    <div class="flex items-center justify-between mb-sm">
+      <div class="flex items-center gap-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">sort</span>
+        <span class="font-label-md text-label-md">Sort by</span>
+      </div>
+    </div>
+    <select id="sort-select" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2 px-3 text-label-md text-on-surface focus:ring-primary focus:border-primary outline-none transition-all">
+      <option value="newest">Newest Arrivals</option>
+      <option value="price_asc">Price: Low to High</option>
+      <option value="price_desc">Price: High to Low</option>
+    </select>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="flex-1 lg:ml-[280px] p-lg md:p-xl bg-background min-h-screen">
+  <div class="flex flex-col md:flex-row justify-between items-end md:items-center mb-xl gap-md">
+    <div>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface">Product Catalog</h2>
+      <p id="catalog-subtitle" class="font-body-md text-body-md text-on-surface-variant">Explore our latest inventory across all categories.</p>
+    </div>
+    <div class="flex items-center gap-sm">
+      <!-- Filters Toggle (for mobile) -->
+      <button onclick="toggleMobileSidebar()" class="flex items-center gap-xs px-md py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md hover:bg-surface-variant transition-colors border border-outline-variant lg:hidden">
+        <span class="material-symbols-outlined text-[18px]">filter_list</span> Filters
+      </button>
+      <button onclick="openAddProductModal()" class="flex items-center gap-xs px-md py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:opacity-90 transition-all">
+        <span class="material-symbols-outlined text-[18px]">add</span> List Product
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Banner (hidden by default) -->
+  <div id="error-banner" class="hidden mb-lg p-md bg-error-container text-on-error-container rounded-xl flex items-center gap-md">
+    <span class="material-symbols-outlined">error</span>
+    <div class="flex-1">
+      <p class="font-bold text-body-md">Connection Error</p>
+      <p id="error-message" class="text-body-sm opacity-80">Unable to reach the API server.</p>
+    </div>
+    <button onclick="fetchProducts()" class="px-md py-2 bg-error text-on-error rounded-lg font-label-md hover:opacity-90 transition-colors">Retry</button>
+  </div>
+
+  <!-- Product Grid -->
+  <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter"></div>
+
+  <!-- Loading State -->
+  <div id="loading-state" class="flex flex-col items-center justify-center py-xl gap-md">
+    <div class="spinner"></div>
+    <p class="text-on-surface-variant text-body-md">Loading products...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div id="empty-state" class="hidden flex flex-col items-center justify-center py-xl gap-md">
+    <span class="material-symbols-outlined text-[64px] text-outline-variant">inventory_2</span>
+    <p class="text-on-surface-variant text-body-lg">No products found in this category.</p>
+  </div>
+
+  <!-- Pagination Bar -->
+  <div id="pagination-bar" class="hidden mt-xl py-lg border-t border-outline-variant flex flex-col md:flex-row justify-between items-center gap-lg">
+    <div id="pagination-info" class="text-body-sm text-on-surface-variant font-body-sm"></div>
+    <div class="flex items-center gap-xs">
+      <button id="btn-prev" onclick="goToPrevPage()" class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-high transition-colors disabled:opacity-30" disabled>
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <div id="page-indicator" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-bold text-body-sm shadow-sm"></div>
+      <button id="btn-next" onclick="goToNextPage()" class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-high transition-colors disabled:opacity-30">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-sm">
+      <label class="text-body-sm text-on-surface-variant">Items per page:</label>
+      <div class="relative">
+        <select id="limit-select" onchange="changeLimit()" class="appearance-none bg-surface-container-lowest border border-outline-variant rounded-lg pl-3 pr-8 py-1.5 text-body-sm font-medium focus:ring-primary focus:border-primary outline-none cursor-pointer">
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[18px]">expand_more</span>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Add Product Modal Overlay -->
+<div id="add-product-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-md">
+  <div class="bg-surface max-w-md w-full rounded-2xl border border-outline-variant shadow-xl overflow-hidden p-lg flex flex-col gap-md relative">
+    <button onclick="closeAddProductModal()" class="absolute top-4 right-4 p-1 rounded-full hover:bg-surface-container text-on-surface-variant">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+    <div>
+      <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">List New Product</h3>
+      <p class="text-body-sm text-on-surface-variant">Add details below to create a new product entry.</p>
+    </div>
+    <form id="add-product-form" onsubmit="submitAddProduct(event)" class="flex flex-col gap-md">
+      <div>
+        <label class="block text-label-md text-on-surface mb-xs font-semibold">Product Name</label>
+        <input required id="new-p-name" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md focus:ring-primary focus:border-primary outline-none" type="text" placeholder="e.g. Premium Ergonomic Office Chair"/>
+      </div>
+      <div>
+        <label class="block text-label-md text-on-surface mb-xs font-semibold">Category</label>
+        <select required id="new-p-category" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md focus:ring-primary focus:border-primary outline-none">
+          <option value="Electronics">Electronics</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Books">Books</option>
+          <option value="Food">Food</option>
+          <option value="Sports">Sports</option>
+          <option value="Home">Home</option>
+          <option value="Beauty">Beauty</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-label-md text-on-surface mb-xs font-semibold">Price ($)</label>
+        <input required id="new-p-price" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md focus:ring-primary focus:border-primary outline-none" type="number" step="0.01" min="0.01" placeholder="e.g. 149.99"/>
+      </div>
+      <button type="submit" id="btn-submit-product" class="w-full bg-primary text-on-primary font-bold py-3 rounded-lg hover:bg-primary-container transition-colors mt-sm">
+        List Product
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Notifications Container -->
+<div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- Footer -->
+<footer class="w-full py-lg bg-surface-container-low border-t border-outline-variant mt-auto">
+  <div class="flex flex-col md:flex-row justify-between items-center px-gutter max-w-container-max mx-auto gap-md">
+    <div class="flex flex-col md:flex-row items-center gap-md">
+      <span class="font-label-md text-label-md font-bold text-on-surface">ProductBrowse</span>
+      <span class="font-body-sm text-body-sm text-secondary opacity-75">&copy; 2024 ProductBrowse. All rights reserved.</span>
+    </div>
+    <div class="flex items-center gap-lg">
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Help Center</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const API_BASE = 'http://localhost:3000';
+
+const state = {
+  products: [],
+  categories: [],
+  selectedCategory: null,
+  currentCursor: null,
+  nextCursor: null,
+  cursorHistory: [],
+  currentPage: 1,
+  limit: 20,
+  total: 0,
+  loading: false,
+  error: null,
+  cart: [],
+  favorites: new Set()
+};
+
+const CATEGORY_ICONS = {
+  'All': 'grid_view',
+  'Electronics': 'devices',
+  'Clothing': 'apparel',
+  'Books': 'menu_book',
+  'Food': 'fastfood',
+  'Sports': 'fitness_center',
+  'Home': 'home',
+  'Beauty': 'content_cut'
+};
+
+const $grid = document.getElementById('product-grid');
+const $loading = document.getElementById('loading-state');
+const $empty = document.getElementById('empty-state');
+const $error = document.getElementById('error-banner');
+const $errorMsg = document.getElementById('error-message');
+const $pagination = document.getElementById('pagination-bar');
+const $paginationInfo = document.getElementById('pagination-info');
+const $pageIndicator = document.getElementById('page-indicator');
+const $btnPrev = document.getElementById('btn-prev');
+const $btnNext = document.getElementById('btn-next');
+const $categoryNav = document.getElementById('category-nav');
+const $subtitle = document.getElementById('catalog-subtitle');
+const $sortSelect = document.getElementById('sort-select');
+
+// ─── API Functions ─────────────────────────────────────────────────────────
+
+async function fetchCategories() {
+  try {
+    const res = await fetch(`${API_BASE}/api/categories`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.categories = await res.json();
+    renderCategories();
+  } catch (err) {
+    console.error('Failed to load categories:', err);
+    $categoryNav.innerHTML = '<p class="p-4 text-center text-error text-body-sm">Failed to load</p>';
+  }
+}
+
+async function fetchProducts() {
+  if (state.loading) return;
+  state.loading = true;
+  state.error = null;
+  $error.classList.add('hidden');
+  $grid.innerHTML = '';
+  $empty.classList.add('hidden');
+  $pagination.classList.add('hidden');
+  $loading.classList.remove('hidden');
+
+  try {
+    const params = new URLSearchParams({ limit: state.limit });
+    if (state.selectedCategory) params.set('category', state.selectedCategory);
+    if (state.currentCursor) params.set('cursor', state.currentCursor);
+
+    const res = await fetch(`${API_BASE}/api/products?${params}`);
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    const json = await res.json();
+
+    state.products = json.data;
+    state.nextCursor = json.nextCursor;
+    state.total = json.total;
+
+    // Apply sorting client-side for immediate demo purposes if sorting other than newest is active
+    sortProductsLocally();
+
+    renderProducts();
+    renderPagination();
+  } catch (err) {
+    state.error = err.message;
+    $errorMsg.textContent = err.message || 'Unable to reach the API server.';
+    $error.classList.remove('hidden');
+  } finally {
+    state.loading = false;
+    $loading.classList.add('hidden');
+  }
+}
+
+// ─── Sorting Handler ───────────────────────────────────────────────────────
+
+$sortSelect.addEventListener('change', () => {
+  sortProductsLocally();
+  renderProducts();
+});
+
+function sortProductsLocally() {
+  const method = $sortSelect.value;
+  if (method === 'price_asc') {
+    state.products.sort((a, b) => a.price - b.price);
+  } else if (method === 'price_desc') {
+    state.products.sort((a, b) => b.price - a.price);
+  } else {
+    // newest (default sorted from db)
+    state.products.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  }
+}
+
+// ─── Render Functions ──────────────────────────────────────────────────────
+
+function renderCategories() {
+  const totalCount = state.categories.reduce((sum, c) => sum + c.count, 0);
+  let html = '';
+
+  const allActive = !state.selectedCategory;
+  html += categoryLink('All', totalCount, allActive);
+
+  state.categories.forEach(cat => {
+    const active = state.selectedCategory === cat.name;
+    html += categoryLink(cat.name, cat.count, active);
+  });
+
+  $categoryNav.innerHTML = html;
+
+  $categoryNav.querySelectorAll('[data-category]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const cat = el.dataset.category;
+      state.selectedCategory = cat === 'All' ? null : cat;
+      state.currentCursor = null;
+      state.cursorHistory = [];
+      state.currentPage = 1;
+      fetchProducts();
+      renderCategories();
+      if (window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+    });
+  });
+}
+
+function categoryLink(name, count, active) {
+  const icon = CATEGORY_ICONS[name] || 'category';
+  const fill = active ? " style=\"font-variation-settings: 'FILL' 1;\"" : '';
+  const cls = active
+    ? 'bg-secondary-container text-on-secondary-container font-bold'
+    : 'text-on-surface-variant hover:bg-surface-container-high';
+  return `<a data-category="${name}" class="flex items-center gap-md px-md py-3 ${cls} rounded-lg transition-all cursor-pointer" href="#">
+    <span class="material-symbols-outlined"${fill}>${icon}</span>
+    <span class="font-label-md text-label-md flex-1">${name}</span>
+    <span class="text-label-sm opacity-60">${count.toLocaleString()}</span>
+  </a>`;
+}
+
+function renderProducts() {
+  if (state.products.length === 0) {
+    $empty.classList.remove('hidden');
+    $grid.innerHTML = '';
+    return;
+  }
+
+  $grid.innerHTML = state.products.map((p, i) => {
+    const timeAgo = getTimeAgo(p.created_at);
+    const hue = hashCode(p.id) % 360;
+    const isFav = state.favorites.has(p.id);
+    const favStyle = isFav ? "style=\"font-variation-settings: 'FILL' 1;\"" : '';
+    const favClass = isFav ? 'text-error' : 'text-primary';
+
+    return `<div class="product-card fade-in bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col group cursor-pointer" style="animation-delay: ${i * 20}ms; opacity: 0;">
+      <div class="aspect-video w-full overflow-hidden relative" style="background: linear-gradient(135deg, hsl(${hue}, 45%, 88%), hsl(${(hue+40)%360}, 50%, 82%));">
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <span class="material-symbols-outlined text-[48px]" style="color: hsl(${hue}, 40%, 60%)">${CATEGORY_ICONS[p.category] || 'category'}</span>
+        </div>
+        <button onclick="toggleFavorite(event, '${p.id}', '${escapeHtml(p.name)}')" class="absolute top-3 right-3 bg-white/80 backdrop-blur-md p-1.5 rounded-full shadow-sm hover:bg-white transition-colors z-10">
+          <span id="fav-icon-${p.id}" class="material-symbols-outlined ${favClass} text-[20px]" ${favStyle}>favorite</span>
+        </button>
+      </div>
+      <div class="p-md flex flex-col flex-1">
+        <div class="flex justify-between items-start mb-sm">
+          <span class="inline-block px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-sm uppercase tracking-wider">${escapeHtml(p.category)}</span>
+          <span class="text-on-surface-variant font-label-sm text-label-sm">${timeAgo}</span>
+        </div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-base group-hover:text-primary transition-colors">${escapeHtml(p.name)}</h3>
+        <div class="mt-auto pt-md flex items-center justify-between">
+          <span class="font-headline-sm text-headline-sm text-on-surface font-bold">$${p.price.toFixed(2)}</span>
+          <button onclick="addToCart(event, '${p.id}', '${escapeHtml(p.name)}', ${p.price})" class="p-2 bg-primary-container text-on-primary-container rounded-lg hover:bg-primary hover:text-white transition-all z-10">
+            <span class="material-symbols-outlined">shopping_cart</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const catLabel = state.selectedCategory || 'all categories';
+  $subtitle.textContent = `Showing ${state.total.toLocaleString()} products in ${catLabel}.`;
+}
+
+function renderPagination() {
+  if (state.products.length === 0) {
+    $pagination.classList.add('hidden');
+    return;
+  }
+
+  $pagination.classList.remove('hidden');
+
+  const start = (state.currentPage - 1) * state.limit + 1;
+  const end = start + state.products.length - 1;
+  $paginationInfo.innerHTML = `Showing <span class="font-bold text-on-surface">${start.toLocaleString()}–${end.toLocaleString()}</span> of ${state.total.toLocaleString()} products`;
+
+  $pageIndicator.textContent = `Page ${state.currentPage}`;
+
+  $btnPrev.disabled = state.cursorHistory.length === 0;
+  $btnNext.disabled = !state.nextCursor;
+}
+
+// ─── Interactive Actions & Dropdowns ────────────────────────────────────────
+
+// Toggle profile dropdown
+const $profileBtn = document.getElementById('btn-profile');
+const $profileDropdown = document.getElementById('profile-dropdown');
+$profileBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isHidden = $profileDropdown.classList.contains('hidden');
+  $profileDropdown.classList.toggle('hidden');
+  $cartDropdown.classList.add('hidden');
+});
+
+// Toggle cart dropdown
+const $cartBtn = document.getElementById('btn-cart');
+const $cartDropdown = document.getElementById('cart-dropdown');
+$cartBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isHidden = $cartDropdown.classList.contains('hidden');
+  $cartDropdown.classList.toggle('hidden');
+  $profileDropdown.classList.add('hidden');
+});
+
+// Hide dropdowns on click outside
+window.addEventListener('click', () => {
+  $profileDropdown.classList.add('hidden');
+  $cartDropdown.classList.add('hidden');
+});
+$profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+$cartDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+// Add product modal controls
+const $addProductModal = document.getElementById('add-product-modal');
+function openAddProductModal() {
+  $addProductModal.classList.remove('hidden');
+}
+function closeAddProductModal() {
+  $addProductModal.classList.add('hidden');
+  document.getElementById('add-product-form').reset();
+}
+
+async function submitAddProduct(event) {
+  event.preventDefault();
+  const name = document.getElementById('new-p-name').value.trim();
+  const category = document.getElementById('new-p-category').value;
+  const price = parseFloat(document.getElementById('new-p-price').value);
+
+  if (!name || isNaN(price)) return;
+
+  const btnSubmit = document.getElementById('btn-submit-product');
+  btnSubmit.disabled = true;
+  btnSubmit.textContent = 'Listing Product...';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/products`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, category, price })
+    });
+
+    if (!res.ok) throw new Error('Failed to create product');
+    
+    showToast(`Product "${name}" successfully listed!`);
+    closeAddProductModal();
+    
+    // Refresh product list and categories
+    state.currentCursor = null;
+    state.cursorHistory = [];
+    state.currentPage = 1;
+    await fetchProducts();
+    await fetchCategories();
+  } catch (err) {
+    showToast(`Error: ${err.message}`, 'error');
+  } finally {
+    btnSubmit.disabled = false;
+    btnSubmit.textContent = 'List Product';
+  }
+}
+
+// Mobile sidebar drawer controls
+const $sidebarNav = document.getElementById('sidebar-nav');
+const $sidebarOverlay = document.getElementById('sidebar-overlay');
+function toggleMobileSidebar() {
+  $sidebarNav.classList.toggle('-translate-x-full');
+  $sidebarOverlay.classList.toggle('hidden');
+  $sidebarOverlay.classList.toggle('active');
+}
+
+// Shopping Cart Actions
+const $cartBadge = document.getElementById('cart-badge');
+const $cartItems = document.getElementById('cart-items');
+const $cartTotalBox = document.getElementById('cart-total-box');
+const $cartTotal = document.getElementById('cart-total');
+
+function addToCart(event, id, name, price) {
+  event.stopPropagation();
+  const existing = state.cart.find(item => item.id === id);
+  if (existing) {
+    existing.quantity++;
+  } else {
+    state.cart.push({ id, name, price, quantity: 1 });
+  }
+  updateCartUI();
+  showToast(`Added "${name}" to cart!`);
+}
+
+function clearCart() {
+  state.cart = [];
+  updateCartUI();
+  showToast('Cart cleared!');
+}
+
+function updateCartUI() {
+  const count = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  if (count > 0) {
+    $cartBadge.textContent = count;
+    $cartBadge.classList.remove('hidden');
+    $cartTotalBox.classList.remove('hidden');
+
+    const total = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    $cartTotal.textContent = `$${total.toFixed(2)}`;
+
+    $cartItems.innerHTML = state.cart.map(item => `
+      <div class="flex justify-between items-center py-1 border-b border-outline-variant/40 gap-sm">
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold truncate">${escapeHtml(item.name)}</p>
+          <p class="text-xs text-on-surface-variant">${item.quantity} &times; $${item.price.toFixed(2)}</p>
+        </div>
+        <button onclick="removeFromCart('${item.id}')" class="text-error hover:bg-error-container/10 p-1 rounded-full transition-colors">
+          <span class="material-symbols-outlined text-[18px]">delete</span>
+        </button>
+      </div>
+    `).join('');
+  } else {
+    $cartBadge.classList.add('hidden');
+    $cartTotalBox.classList.add('hidden');
+    $cartItems.innerHTML = `<div class="text-center py-4 text-on-surface-variant">Your cart is empty.</div>`;
+  }
+}
+
+function removeFromCart(id) {
+  state.cart = state.cart.filter(item => item.id !== id);
+  updateCartUI();
+}
+
+// Favorite Actions
+function toggleFavorite(event, id, name) {
+  event.stopPropagation();
+  const icon = document.getElementById(`fav-icon-${id}`);
+  
+  if (state.favorites.has(id)) {
+    state.favorites.delete(id);
+    icon.classList.remove('text-error');
+    icon.classList.add('text-primary');
+    icon.style.fontVariationSettings = "'FILL' 0";
+    showToast(`Removed "${name}" from favorites.`);
+  } else {
+    state.favorites.add(id);
+    icon.classList.add('text-error');
+    icon.classList.remove('text-primary');
+    icon.style.fontVariationSettings = "'FILL' 1";
+    showToast(`Added "${name}" to favorites!`);
+  }
+}
+
+// Toast Notifications System
+const $toastContainer = document.getElementById('toast-container');
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `p-md rounded-xl shadow-lg border border-outline-variant text-body-sm flex items-center gap-sm bg-surface transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-sm`;
+  
+  const iconName = type === 'error' ? 'error' : 'info';
+  const iconColor = type === 'error' ? 'text-error' : 'text-primary';
+
+  toast.innerHTML = `
+    <span class="material-symbols-outlined ${iconColor}">${iconName}</span>
+    <span class="text-on-surface font-medium">${escapeHtml(message)}</span>
+  `;
+
+  $toastContainer.appendChild(toast);
+
+  // Trigger animation frame for transition
+  requestAnimationFrame(() => {
+    toast.classList.remove('translate-y-2', 'opacity-0');
+  });
+
+  // Remove toast after 3 seconds
+  setTimeout(() => {
+    toast.classList.add('translate-y-2', 'opacity-0');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// ─── Pagination Navigation ─────────────────────────────────────────────────
+
+function goToNextPage() {
+  if (!state.nextCursor) return;
+  state.cursorHistory.push(state.currentCursor);
+  state.currentCursor = state.nextCursor;
+  state.currentPage++;
+  fetchProducts();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToPrevPage() {
+  if (state.cursorHistory.length === 0) return;
+  state.currentCursor = state.cursorHistory.pop();
+  state.currentPage--;
+  fetchProducts();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function changeLimit() {
+  state.limit = parseInt(document.getElementById('limit-select').value, 10);
+  state.currentCursor = null;
+  state.cursorHistory = [];
+  state.currentPage = 1;
+  fetchProducts();
+}
+
+// ─── Utility Functions ─────────────────────────────────────────────────────
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function hashCode(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function getTimeAgo(isoString) {
+  const diff = Date.now() - new Date(isoString).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months}mo ago`;
+  return `${Math.floor(months / 12)}y ago`;
+}
+
+// ─── Search Bar Focus Effect ───────────────────────────────────────────────
+const searchInput = document.getElementById('search-input');
+if (searchInput) {
+  searchInput.addEventListener('focus', () => searchInput.parentElement.classList.add('ring-2', 'ring-primary/20'));
+  searchInput.addEventListener('blur', () => searchInput.parentElement.classList.remove('ring-2', 'ring-primary/20'));
+}
+
+// ─── Initialize ────────────────────────────────────────────────────────────
+fetchCategories();
+fetchProducts();
+</script>
+</body></html>

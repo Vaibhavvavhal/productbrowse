@@ -1,0 +1,19 @@
+{
+  "name": "productbrowse-catalog",
+  "version": "1.0.0",
+  "description": "Full-stack product browsing catalog with cursor-based pagination",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "seed": "node backend/seed.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "sql.js": "^1.8.0",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}
